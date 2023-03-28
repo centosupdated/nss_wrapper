@@ -1,6 +1,6 @@
 Name:           nss_wrapper
-Version:        1.1.11
-Release:        8%{?dist}
+Version:        1.1.13
+Release:        1%{?dist}
 
 License:        BSD
 Summary:        A wrapper for the user, group and hosts NSS API
@@ -16,7 +16,7 @@ BuildRequires:  gnupg2
 BuildRequires:  libcmocka-devel
 BuildRequires:  perl-generators
 
-Requires:       %{name}-libs%{?_isa} = %version-%release
+Requires:       %{name}-libs%{?_isa} = %{version}-%{release}
 Recommends:     cmake
 Recommends:     pkgconfig
 
@@ -84,6 +84,12 @@ sed -i '1 s|/usr/bin/env\ perl|/usr/bin/perl|' %{buildroot}%{_bindir}/nss_wrappe
 %{_libdir}/libnss_wrapper.so*
 
 %changelog
+* Wed Nov 09 2022 Andreas Schneider <asn@redhat.com> - 1.1.13-1
+- related: rhbz#2139666 - Rebase to version 1.1.13
+
+* Thu Nov 03 2022 Andreas Schneider <asn@redhat.com> - 1.1.12-1
+- resolves: rhbz#2139666 - Rebase to version 1.1.12
+
 * Fri Mar 18 2022 Andreas Schneider <asn@redhat.com> - 1.1.11-8
 - resolves: rhbz#2028819 - Introduce nss_wrapper-libs package to allow install
                            smaller footprint
