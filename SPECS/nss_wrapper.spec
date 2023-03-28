@@ -1,6 +1,6 @@
 Name:           nss_wrapper
-Version:        1.1.5
-Release:        3%{?dist}
+Version:        1.1.13
+Release:        1%{?dist}
 
 License:        BSD
 Summary:        A wrapper for the user, group and hosts NSS API
@@ -16,6 +16,7 @@ BuildRequires:  gnupg2
 BuildRequires:  libcmocka-devel
 BuildRequires:  perl-generators
 
+Requires:       %{name}-libs%{?_isa} > 1.1.5
 Recommends:     cmake
 Recommends:     pkgconfig
 
@@ -42,49 +43,66 @@ NSS_WRAPPER_HOSTS=/path/to/host
 This package doesn't have a devel package cause this project is for
 development/testing.
 
+%package libs
+Summary: nss_library shared library only
+Conflicts: nss_wrapper <= 1.1.5
+
+%description libs
+The %{name}-libs package provides only the shared library.
+For a minimal footprint, install just this package.
+
 %prep
 gpgv2 --quiet --keyring %{SOURCE2} %{SOURCE1} %{SOURCE0}
 %autosetup -p1
 
 %build
-if test ! -e "obj"; then
-    mkdir obj
-fi
-pushd obj
+mkdir -p build
+pushd build
 %cmake \
   -DUNIT_TESTING=ON \
   %{_builddir}/%{name}-%{version}
 
-make %{?_smp_mflags} VERBOSE=1
+%cmake_build
 popd
 
 %install
-pushd obj
-make DESTDIR=%{buildroot} install
+pushd build
+%cmake_install
 
 sed -i '1 s|/usr/bin/env\ perl|/usr/bin/perl|' %{buildroot}%{_bindir}/nss_wrapper.pl
-
 popd
 
 %ldconfig_scriptlets
 
 %check
-pushd obj
-make test
+pushd build
+%ctest
 popd
 
 %files
-%doc AUTHORS README ChangeLog
-%license LICENSE
 %{_bindir}/nss_wrapper.pl
-%{_libdir}/libnss_wrapper.so*
 %dir %{_libdir}/cmake/nss_wrapper
 %{_libdir}/cmake/nss_wrapper/nss_wrapper-config-version.cmake
 %{_libdir}/cmake/nss_wrapper/nss_wrapper-config.cmake
 %{_libdir}/pkgconfig/nss_wrapper.pc
 %{_mandir}/man1/nss_wrapper.1*
 
+%files libs
+%doc AUTHORS README.md CHANGELOG
+%license LICENSE
+%{_libdir}/libnss_wrapper.so*
+
 %changelog
+* Wed Nov 09 2022 Andreas Schneider <asn@redhat.com> - 1.1.3-1
+- related: rhbz#2139665 - Rebase to version 1.1.13
+
+* Thu Nov 03 2022 Andreas Schneider <asn@redhat.com> - 1.1.12-5
+- related: rhbz#2124635 - Fix dependency to nss_wrapper-libs
+
+* Thu Nov 03 2022 Andreas Schneider <asn@redhat.com> - 1.1.12-1
+- resolves: rhbz#2139665 - Rebase to version 1.1.12
+- resolves: rhbz#2124635 - Reduce dependencies of the package
+
 * Fri Feb 01 2019 Fedora Release Engineering <releng@fedoraproject.org> - 1.1.5-3
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_30_Mass_Rebuild
 
